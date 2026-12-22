@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>制图师的书房 · 密室逃脱</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+body{background:#0b0e1a;color:#e8e2d0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:14px}
+header{width:min(1100px,100%);display:flex;justify-content:space-between;align-items:baseline;padding:4px 2px 10px}
+h1{font-size:22px;letter-spacing:3px} .sub{color:#9aa3c0;font-size:13px}
+#timer{font-variant-numeric:tabular-nums;color:#f2c96d;font-size:18px}
+#room{position:relative;width:min(1100px,100%);aspect-ratio:16/9;border-radius:14px;overflow:hidden;box-shadow:0 24px 60px #000c;border:1px solid #ffffff22;
+background:linear-gradient(#2a2f4a 0 62%,#4a3421 62% 63%,#5d4028 63%)}
+#room:before{content:"";position:absolute;inset:62% 0 0;background:repeating-linear-gradient(90deg,#00000022 0 2px,transparent 2px 90px),linear-gradient(#6b4a2e,#3d2817)}
+.vig{position:absolute;inset:0;box-shadow:inset 0 0 140px #000d;pointer-events:none}
+.glow{position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,#ffd98a55,transparent 65%);left:8%;top:8%;pointer-events:none}
+.hot{position:absolute;cursor:pointer;transition:filter .15s,transform .15s}
+.hot:hover{filter:brightness(1.18) drop-shadow(0 0 10px #ffd98a88)}
+.tag{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);background:#000a;color:#ffe9b0;font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap;opacity:0;transition:.15s;pointer-events:none}
+.hot:hover .tag{opacity:1}
+/* window */
+#win{left:4%;top:9%;width:17%;height:42%;background:linear-gradient(#101a3d,#24366e);border:8px solid #3a2a18;border-radius:90px 90px 4px 4px;overflow:hidden}
+#win:before{content:"☾";position:absolute;right:12%;top:6%;font-size:44px;color:#ffeeb8;text-shadow:0 0 24px #ffeeb8}
+#fog{position:absolute;left:16%;bottom:16%;font-size:56px;color:#eaf2ff;opacity:.85;text-shadow:0 0 12px #cfe2ff;transform:rotate(-8deg)}
+#win:after{content:"✦ ✧ · ✦\A · ✧ ✦ ·";white-space:pre;position:absolute;left:10%;top:22%;color:#cdd8ff;font-size:15px;line-height:2.2}
+/* painting */
+#paint{left:27%;top:8%;width:21%;height:34%;background:linear-gradient(160deg,#7fb0c9,#2e5f7a 55%,#173a4d);border:10px ridge #8a6420;box-shadow:0 10px 24px #0009;transition:transform .5s}
+#paint:before{content:"⛰";position:absolute;left:8%;bottom:4%;font-size:64px;color:#0e2a3a}
+#paint:after{content:"";position:absolute;right:14%;top:12%;width:34px;height:34px;border-radius:50%;background:#f6d67c;box-shadow:0 0 26px #f6d67c}
+#paint.tilt{transform:rotate(-4deg) translateX(-8px)}
+#scratch{position:absolute;left:34%;top:16%;color:#ffe9a8;font-weight:700;font-size:20px;letter-spacing:4px;opacity:0;transform:rotate(-3deg)}
+#paint.tilt+#scratch{opacity:1}
+/* bookshelf */
+#shelf{left:53%;top:12%;width:19%;height:50%;background:#3a2614;border:6px solid #54371c;border-radius:4px;padding:10px 8px;display:flex;flex-direction:column;gap:12px}
+.row{display:flex;gap:4px;align-items:flex-end;height:31%;border-bottom:7px solid #54371c;padding-bottom:3px}
+.book{flex:1;border-radius:2px 2px 0 0;cursor:pointer;transition:transform .15s}
+.book:hover{transform:translateY(-6px)} .book.pulled{transform:translateY(-14px);outline:2px solid #ffe9a8}
+/* door */
+#door{right:3.5%;top:6%;width:15%;height:76%;background:linear-gradient(90deg,#5a3d20,#75522c 50%,#4c3319);border:8px solid #33220f;border-radius:6px 6px 0 0}
+#door:before{content:"";position:absolute;inset:7% 12% 55%;border:3px solid #00000055;border-radius:4px}
+#door:after{content:"";position:absolute;inset:52% 12% 8%;border:3px solid #00000055;border-radius:4px}
+#knob{position:absolute;left:10%;top:48%;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a8,#9a741f);z-index:2}
+#door.open{background:linear-gradient(#ffe9b0,#f2c96d)}
+/* desk + drawer */
+#desk{left:24%;bottom:13%;width:34%;height:26%}
+#desk .top{position:absolute;inset:0 0 62%;background:linear-gradient(#7a5530,#5d4023);border-radius:6px;box-shadow:0 8px 18px #0008}
+#lamp{position:absolute;left:4%;top:-58%;font-size:52px;filter:drop-shadow(0 0 18px #ffd98a)}
+#globe{position:absolute;right:5%;top:-42%;font-size:44px}
+#drawer{position:absolute;left:26%;top:40%;width:48%;height:52%;background:#4c3319;border:3px solid #2e1e0d;border-radius:4px;display:flex;align-items:center;justify-content:center;gap:8px;color:#ffe9a8;font-size:13.5px;white-space:nowrap}
+#drawer.open{background:#2a1c0c}
+/* safe */
+#safe{left:71.5%;bottom:14%;width:10%;height:24%;background:linear-gradient(145deg,#4b5568,#232936);border:4px solid #12161f;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#dbe4f5}
+#dial{width:52px;height:52px;border-radius:50%;background:radial-gradient(circle,#cbd5e1 0 28%,#64748b 29% 70%,#334155 71%);border:3px solid #0f172a;position:relative;transition:transform .4s}
+#dial:after{content:"";position:absolute;left:50%;top:3px;width:4px;height:14px;background:#f2c96d;transform:translateX(-50%)}
+.rug{position:absolute;left:33%;bottom:3%;width:36%;height:9%;background:radial-gradient(ellipse,#8a2f35,#5d1d24);border-radius:50%;opacity:.9}
+/* HUD */
+#hud{width:min(1100px,100%);display:flex;gap:12px;margin-top:12px}
+#msg{flex:1;background:#161b2e;border:1px solid #ffffff1f;border-radius:10px;padding:12px 16px;min-height:52px;font-size:15px;line-height:1.55}
+#inv{display:flex;gap:8px;align-items:center;background:#161b2e;border:1px solid #ffffff1f;border-radius:10px;padding:8px 12px}
+.slot{width:52px;height:52px;border:1.5px dashed #ffffff33;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px}
+.slot small{font-size:10px;color:#9aa3c0}
+button{background:#f2c96d;border:0;border-radius:8px;padding:10px 16px;font-weight:700;cursor:pointer;color:#2a1c05}
+button.ghost{background:#232a44;color:#e8e2d0}
+/* keypad modal */
+#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9}
+#pad{background:#1c2238;border:1px solid #ffffff2a;border-radius:16px;padding:22px;text-align:center;box-shadow:0 30px 70px #000}
+#code{font-size:34px;letter-spacing:12px;background:#0b0e1a;border-radius:8px;padding:8px 4px 8px 16px;margin:12px 0;color:#8ef0b0;min-height:58px}
+.keys{display:grid;grid-template-columns:repeat(3,64px);gap:8px}
+.keys button{padding:14px 0;font-size:19px;background:#2b3352;color:#fff}
+#winScreen{position:fixed;inset:0;background:#0b0e1add;display:none;align-items:center;justify-content:center;z-index:10;text-align:center}
+#winScreen .card{background:#161b2e;padding:40px 56px;border-radius:18px;border:1px solid #f2c96d66}
+</style></head><body>
+<header><div><h1>制图师的书房</h1><div class="sub">一间房 · 三把锁 · 线索就藏在眼前 — The Cartographer's Study: one room, three locks, a clue in plain sight.</div></div><div id="timer">00:00</div></header>
+<div id="room">
+ <div class="glow"></div><div class="vig"></div><div class="rug"></div>
+ <div class="hot" id="win" onclick="say('窗外是海。玻璃上凝着雾，有人用手指画过一个箭头，指向那幅画。→')"><div id="fog">➜</div><span class="tag">窗 window</span></div>
+ <div class="hot" id="paint" onclick="painting()"><span class="tag">油画 painting</span></div><div id="scratch">1847</div>
+ <div class="hot" id="shelf"><span class="tag">书架 bookshelf</span></div>
+ <div class="hot" id="desk"><div class="top"></div><div id="lamp">💡</div><div id="globe">🌍</div>
+   <div class="hot" id="drawer" onclick="drawer()"><span id="drawerTxt">🔒 抽屉 drawer · 密码锁 keypad</span><span class="tag">抽屉</span></div></div>
+ <div class="hot" id="safe" onclick="safe()"><div id="dial"></div><div style="font-size:13px" id="safeTxt">🔒 保险柜 safe</div><span class="tag">保险柜</span></div>
+ <div class="hot" id="door" onclick="door()"><div id="knob"></div><span class="tag">房门 door 🔒</span></div>
+</div>
+<div id="hud"><div id="msg">你醒在制图师的书房里。门锁着。桌上没有钥匙——但这间房里藏着三把锁的答案。</div>
+<div id="inv"><span style="color:#9aa3c0;font-size:13px">物品栏<br>inventory</span><div class="slot" id="s0">·</div><div class="slot" id="s1">·</div><div class="slot" id="s2">·</div></div>
+<button class="ghost" onclick="hint()">提示</button></div>
+
+<div id="modal"><div id="pad"><div>抽屉密码锁 · 4 位</div><div id="code">____</div><div class="keys" id="keys"></div>
+<div style="margin-top:12px;display:flex;gap:8px;justify-content:center"><button class="ghost" onclick="code='' ;drawCode()">清除</button><button class="ghost" onclick="modal.style.display='none'">关上</button></div></div></div>
+<div id="winScreen"><div class="card"><div style="font-size:54px">🗝️</div><h2 style="margin:10px 0">逃出来了</h2><p id="winTxt" style="color:#c9d2ee;line-height:1.7"></p><br><button onclick="location.reload()">再玩一次</button></div></div>
+
+<script>
+const $=id=>document.getElementById(id),msg=$('msg'),modal=$('modal');
+let t=0,timer=setInterval(()=>{t++;$('timer').textContent=String(t/60|0).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},1000);
+let state={paint:0,drawer:false,note:false,seq:[],safe:false,key:false},code='';
+const say=s=>msg.textContent=s;
+function addItem(icon,name){for(let i=0;i<3;i++){let s=$('s'+i);if(s.textContent==='·'){s.innerHTML=icon+'<small>'+name+'</small>';return}}}
+function painting(){let p=$('paint');if(!state.paint){state.paint=1;p.classList.add('tilt');say('画框歪了。墙上刻着四个数字：1847。刻痕很新——是故意留给谁看的。')}else say('油画背后只有那四个数字：1847。')}
+function drawer(){if(state.drawer){say('抽屉空了，只剩一张纸条的印痕。');return}modal.style.display='flex';code='';drawCode()}
+function drawCode(){$('code').textContent=(code+'____').slice(0,4)}
+for(let n of[1,2,3,4,5,6,7,8,9,'',0,'⌫']){let b=document.createElement('button');b.textContent=n;b.onclick=()=>{if(n==='⌫')code=code.slice(0,-1);else if(n!==''&&code.length<4)code+=n;drawCode();
+ if(code.length===4){if(code==='1847'){state.drawer=true;state.note=true;modal.style.display='none';$('drawer').classList.add('open');$('drawerTxt').textContent='抽屉 · 已开';addItem('📜','纸条');
+  say('咔哒。抽屉里没有钥匙，只有一张纸条：「书架上，先红、再蓝、后绿。柜子自己会开。」')}else{say('密码不对，锁芯纹丝不动。');code='';drawCode()}}};$('keys').appendChild(b)}
+/* bookshelf */
+const colors=[['#b3402f','红'],['#2f6db3','蓝'],['#2f9e5f','绿'],['#c9a227','黄'],['#7a4fa3','紫'],['#b35c2f','橙']];
+let shelf=$('shelf'),order=[];
+for(let r=0;r<3;r++){let row=document.createElement('div');row.className='row';
+ for(let i=0;i<6;i++){let c=colors[(r*2+i)%6],b=document.createElement('div');b.className='book';b.style.background=`linear-gradient(${c[0]},${c[0]}bb)`;b.style.height=(72+((r*7+i*13)%26))+'%';b.title=c[1]+'书';
+  b.onclick=()=>book(c[1],b);row.appendChild(b)}shelf.appendChild(row)}
+function book(name,el){if(state.safe){say('书架恢复了安静。');return}
+ if(!state.note){say('一排排航海志。随便抽书只会把架子弄乱——也许先找到抽屉里的线索。');return}
+ state.seq.push(name);el.classList.add('pulled');
+ const want=['红','蓝','绿'];
+ if(state.seq[state.seq.length-1]!==want[state.seq.length-1]){state.seq=[];document.querySelectorAll('.pulled').forEach(x=>x.classList.remove('pulled'));say('机关咔了一声，又复位了。顺序不对，从头来：红 → 蓝 → 绿。');return}
+ if(state.seq.length===3){state.safe=true;state.key=true;$('dial').style.transform='rotate(270deg)';$('safeTxt').textContent='保险柜 · 已开';addItem('🗝️','铁钥匙');
+  say('书架后传来齿轮声，保险柜的转盘自己转了起来——柜门弹开，里面躺着一把铁钥匙。已放入物品栏。')}
+ else say('抽出了'+name+'色的书。机关吃住了这一格（'+state.seq.length+'/3）。')}
+function safe(){say(state.safe?'保险柜空了。':'保险柜没有钥匙孔，只有转盘。硬拧没用——它在等书架那边的机关。')}
+function door(){if(!state.key){say('门锁是老式铁锁。没有钥匙，撞不开。');return}
+ clearInterval(timer);$('door').classList.add('open');
+ $('winTxt').innerHTML='用时 '+$('timer').textContent+'。<br>三把锁：画后的年份、书架的机关、柜中的铁钥匙。<br>线索从头到尾都在你眼前。';
+ setTimeout(()=>$('winScreen').style.display='flex',500)}
+function hint(){say(!state.paint?'提示：窗上的雾气箭头，指向一幅画。':!state.drawer?'提示：画后的数字，就是抽屉的密码。':!state.safe?'提示：按纸条的顺序抽书——红、蓝、绿。':'提示：铁钥匙在物品栏里，去开门。')}
+</script></body></html>
